@@ -326,6 +326,7 @@
       <button class="chip" data-tab="settings" aria-pressed="false">Settings</button>
       <button class="chip" data-tab="news" aria-pressed="false">News</button>
       <button class="chip" data-tab="stats" aria-pressed="false">Site stats</button>
+      <button class="chip" data-tab="notify" aria-pressed="false">Send message</button>
     </div>
     <div class="msg" id="adminMsg" role="status" aria-live="polite"></div>
     <div id="adminBody"></div>
@@ -418,6 +419,15 @@
     <div class="row"><button class="btn" id="rgSave">Save</button><button class="btn ghost" id="rgAuto">Use automatic</button></div>
   </div>
 </dialog>
+<dialog id="pushAskDlg" class="sheet">
+  <div class="dlg">
+    <div class="pa-ic" aria-hidden="true">&#128276;</div>
+    <h2>Don't miss a buyer</h2>
+    <p id="paText"></p>
+    <div class="row"><button class="btn" id="paYes">Turn on alerts</button><button class="btn ghost" id="paNo">Not now</button></div>
+    <div class="hint">You can change this any time from the bell.</div>
+  </div>
+</dialog>
 <dialog id="valDlg">
   <div class="dlg">
     <div class="dlg-head"><h2>Value estimator</h2><button class="x" data-close aria-label="Close">&times;</button></div>
@@ -471,6 +481,7 @@
 <script src="pay.js"></script>
 <script src="notify.js"></script>
 <script src="push.js"></script>
+<script src="push-prompt.js"></script>
 <script src="inbox.js"></script>
 <script src="profile.js"></script>
 <script src="dashboard.js"></script>
@@ -488,6 +499,7 @@
 <script src="admin-backup.js"></script>
 <script src="admin-news.js"></script>
 <script src="admin-stats.js"></script>
+<script src="admin-notify.js"></script>
 <script src="authx.js"></script>
 <script src="auth.js"></script>
 <script src="tracker.js"></script>

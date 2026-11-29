@@ -314,7 +314,18 @@ const I18N = { hi: { t: {
 "Mark as sold": "बिकी हुई मार्क करें",
 "Live": "लाइव",
 "Sold": "बिकी",
-"Not verified": "वेरिफाई नहीं"
+"Not verified": "वेरिफाई नहीं",
+"Don't miss a buyer": "किसी खरीदार को मत चूकिए",
+"Turn on alerts": "अलर्ट चालू करें",
+"Not now": "अभी नहीं",
+"Got it": "समझ गया",
+"You can change this any time from the bell.": "आप इसे कभी भी घंटी (🔔) से बदल सकते हैं।",
+"Turn on alerts to know the moment a buyer contacts you, makes an offer or saves your listing. You can turn them off any time.": "अलर्ट चालू करें ताकि जैसे ही कोई खरीदार आपसे संपर्क करे, ऑफ़र दे या आपकी लिस्टिंग सेव करे, आपको तुरंत पता चले। आप इन्हें कभी भी बंद कर सकते हैं।",
+"On iPhone, alerts work after you add AppHaat to your Home Screen. Tap Share, then Add to Home Screen, and open AppHaat from there.": "iPhone पर अलर्ट तभी काम करते हैं जब आप AppHaat को होम स्क्रीन पर जोड़ लें। Share दबाएँ, फिर Add to Home Screen, और वहीं से AppHaat खोलें।",
+"Know the moment a buyer contacts you or makes an offer.": "जैसे ही कोई खरीदार संपर्क करे या ऑफ़र दे, तुरंत जानें।",
+"Get alerts on your iPhone": "अपने iPhone पर अलर्ट पाएँ",
+"Get alerts on your phone": "अपने फ़ोन पर अलर्ट पाएँ",
+"Turn on push alerts": "पुश अलर्ट चालू करें"
 },
  p: [
   [/^See all (\d+) listings$/, m => `सभी ${m[1]} लिस्टिंग देखें`],

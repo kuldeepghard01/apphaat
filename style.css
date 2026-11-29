@@ -255,3 +255,8 @@ body.out .member-only{display:none!important}
 .sbar-fill{height:7px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:3px}
 .sbar-fill i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--stripe));border-radius:7px}
 .statstrip[hidden]{display:none!important}
+.pa-ic{font-size:36px;line-height:1;margin-bottom:6px}
+@media (max-width:720px){
+  dialog.sheet{height:auto;max-height:85%;margin:auto 0 0 0;border-radius:22px 22px 0 0}
+  dialog.sheet .dlg{min-height:0;padding:24px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+}

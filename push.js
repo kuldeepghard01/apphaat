@@ -50,7 +50,7 @@ async function pushPrefsHtml(){
   pushActive = s === "on";
   const install = installEvt && !isStandalone ? '<div class="row"><button class="btn ghost small" id="installBtn">Install AppHaat on this phone</button></div>' : "";
   if (s === "on") return '<div class="hint ok">Push alerts are on for this device.</div><div class="row"><button class="btn ghost small" id="pushOff">Turn off push alerts</button></div>' + install;
-  if (s === "off") return '<button class="btn small" id="pushOn">Turn on push alerts</button><div class="hint">Get alerts even when AppHaat is closed.</div>' + install;
+  if (s === "off") return '<div class="safe"><b>Get alerts on your phone</b><br>Know the moment a buyer contacts you or makes an offer, even when AppHaat is closed.<div class="row"><button class="btn small gold" id="pushOn">Turn on push alerts</button></div></div>' + install;
   if (s === "blocked") return '<div class="hint">Alerts are blocked. Allow notifications for this site in your browser settings.</div>' + install;
   if (s === "needs-install") return '<div class="safe">On iPhone: open this site in Safari, tap Share, then Add to Home Screen. Open AppHaat from your Home Screen, log in, and turn on alerts here.</div>';
   return '<div class="hint">Push alerts are not supported in this browser.</div>' + install;

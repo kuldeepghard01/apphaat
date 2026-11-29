@@ -57,6 +57,10 @@ async function renderMember(){
   if (pend) items.push(card(pend + (pend === 1 ? " listing is" : " listings are") + " waiting for review", "We review every listing before it goes live.", ""));
   if (waiting.length) items.push(card(waiting.length + (waiting.length === 1 ? " offer needs" : " offers need") + " your answer", "Accept, decline or counter.", '<button class="btn small" data-go="offers">Open offers</button>'));
   if (unread) items.push(card(unread + " unread " + (unread === 1 ? "alert" : "alerts"), "See what is new.", '<button class="btn small" data-go="notifs">Open alerts</button>'));
+  if (typeof pushOk === "function") {
+    if (isIOS && !isStandalone) items.push(card("Get alerts on your iPhone", "Add AppHaat to your Home Screen (Share, then Add to Home Screen) and open it from there. Then you can turn alerts on.", ""));
+    else if (pushOk() && Notification.permission === "default") items.push(card("Turn on alerts", "Know the moment a buyer contacts you or makes an offer.", '<button class="btn small gold" id="memPush">Turn on alerts</button>'));
+  }
   $("memAttn").innerHTML = items.join("") || '<div class="empty">You are all caught up.</div>';
   $("memAct").innerHTML = (a.data || []).map(n => `<div class="mine"><div class="mrow"><strong>${esc(n.title)}</strong><span class="hint">${esc(timeAgo(n.created_at))}</span></div>${n.body ? `<div class="hint">${esc(n.body)}</div>` : ""}</div>`).join("") || '<div class="empty">No activity yet.</div>';
   renderLanding();

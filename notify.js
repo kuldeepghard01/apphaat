@@ -27,7 +27,7 @@ async function openNotifs(){
   paintPrefs();
   const { data, error } = await sb.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
   if (error || !data.length) { $("notifList").innerHTML = '<div class="empty">No notifications yet.</div>'; return; }
-  $("notifList").innerHTML = data.map(n => `<div class="mine notif ${n.read ? "" : "unread"}" role="button" tabindex="0" data-nid="${esc(n.id)}" data-kind="${esc(n.kind)}" data-lid="${esc(n.listing_id || "")}">
+  $("notifList").innerHTML = data.map(n => `<div class="mine notif ${n.read ? "" : "unread"}" role="button" tabindex="0" data-nid="${esc(n.id)}" data-kind="${esc(n.kind)}" data-lid="${esc(n.listing_id || "")}" data-link="${esc(n.link || "")}">
     <div class="mrow"><strong>${esc(n.title)}</strong><span class="hint">${esc(timeAgo(n.created_at))}</span></div>${n.body ? `<div class="hint">${esc(n.body)}</div>` : ""}</div>`).join("");
 }
 $("notifRead").onclick = async () => {
@@ -43,6 +43,7 @@ document.addEventListener("click", async e => {
   if (k === "message" || k === "contact") openInbox();
   else if (k === "offer") openOffers();
   else if (k === "demand") openDemands();
+  else if (k === "announcement") { const u = safeUrl(el.dataset.link); if (u) window.open(u, "_blank", "noopener"); }
   else if (["review", "report", "slotreq", "paymentreq", "user"].includes(k) && isAdmin) openAdmin();
   else if (k === "view" || k === "interest") openDashboard();
   else if (k === "listing" || k === "slot") openMine();
