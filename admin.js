@@ -35,6 +35,7 @@ async function renderAdmin(){
     if (adminTab === "listings") body.innerHTML = await adminListings();
     else if (adminTab === "requests") body.innerHTML = await adminRequests();
     else if (adminTab === "users") body.innerHTML = await adminUsers();
+    else if (adminTab === "stories") body.innerHTML = await adminStories();
     else if (adminTab === "notify") body.innerHTML = await adminNotify();
     else if (adminTab === "stats") body.innerHTML = await adminStats();
     else if (adminTab === "news") body.innerHTML = await adminNews();

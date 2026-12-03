@@ -104,7 +104,7 @@
   }, true);
 
   /* Success moments: the site already shows a short message, so we count those. */
-  const TOASTS = [[/^Listing submitted/, "listing_submit"], [/^Verified! Your listing/, "verify_success"], [/^Message sent\./, "contact_send"], [/^Offer sent\./, "offer_send"], [/^Request posted\./, "demand_post"], [/^Saved to your wishlist/, "wishlist_add"], [/^Marked as sold/, "marked_sold"], [/^Payment confirmed/, "payment_confirmed"], [/^Sent\. The buyer can reply/, "demand_respond_send"], [/^Profile saved/, "profile_saved"]];
+  const TOASTS = [[/^Listing submitted/, "listing_submit"], [/^Verified! Your listing/, "verify_success"], [/^Message sent\./, "contact_send"], [/^Offer sent\./, "offer_send"], [/^Request posted\./, "demand_post"], [/^Saved to your wishlist/, "wishlist_add"], [/^Marked as sold/, "marked_sold"], [/^Payment confirmed/, "payment_confirmed"], [/^Sent\. The buyer can reply/, "demand_respond_send"], [/^Profile saved/, "profile_saved"], [/^Thanks! Your story/, "story_submit"]];
   const baseToast = toast;
   toast = function(t){ try { for (const [re, name] of TOASTS) if (re.test(String(t))) { track(name, {}); break; } } catch (e) {} return baseToast(t); };
 

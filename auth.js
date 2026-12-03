@@ -71,7 +71,7 @@ function applySession(session){
   const b = document.body;
   b.classList.remove("auth-pending"); b.classList.toggle("in", !!session); b.classList.toggle("out", !session);
   paintUser(); setTimeout(syncAdmin, 0);
-  if (session) { renderMember(); setTimeout(maybeAskPush, 2500); }
+  if (session) { renderMember(); setTimeout(maybeAskPush, 2500); setTimeout(maybeAskStoryDeals, 7000); }
 }
 sb.auth.onAuthStateChange((_ev, session) => {
   const d = authDecision(_ev, session);

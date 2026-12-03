@@ -43,6 +43,7 @@ document.addEventListener("click", async e => {
   if (k === "message" || k === "contact") openInbox();
   else if (k === "offer") openOffers();
   else if (k === "demand") openDemands();
+  else if (k === "story") openStories("mine");
   else if (k === "announcement") { const u = safeUrl(el.dataset.link); if (u) window.open(u, "_blank", "noopener"); }
   else if (["review", "report", "slotreq", "paymentreq", "user"].includes(k) && isAdmin) openAdmin();
   else if (k === "view" || k === "interest") openDashboard();

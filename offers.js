@@ -68,6 +68,7 @@ async function answerOffer(oid, act, amt){
   const { error } = await sb.rpc("respond_offer", { oid, act, amt: amt ?? null, msg: null });
   if (error) { toast(error.message); return false; }
   checkNotifs(); openOffers();
+  if (act === "accept") { storySeen(["o" + oid]); setTimeout(() => askStory("deal"), 900); }
   return true;
 }
 

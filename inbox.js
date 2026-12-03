@@ -46,6 +46,7 @@ async function loadThread(){
   if (!thread) return;
   const { data } = await sb.from("chat_messages").select("*").eq("listing_id", thread.listingId).eq("buyer_id", thread.buyerId).order("created_at");
   const box = $("threadBox"); if (!box) return;
+  chatCount = (data || []).length; chatBoth = new Set((data || []).map(m => m.sender_id)).size >= 2;
   box.innerHTML = (data || []).map(m => `<div class="bubble ${m.sender_id === user.id ? "me" : "them"}">${esc(m.body)}<div class="hint" style="color:inherit;opacity:.7">${esc(timeAgo(m.created_at))}</div></div>`).join("") || '<div class="empty">No messages yet.</div>';
   box.scrollTop = box.scrollHeight;
 }
@@ -62,6 +63,6 @@ document.addEventListener("click", async e => {
     const { error } = await sb.from("chat_messages").insert({ listing_id: thread.listingId, buyer_id: thread.buyerId, sender_id: user.id, body });
     $("chatSend").disabled = false;
     if (error) { toast("Could not send. Please try again."); return; }
-    t.value = ""; loadThread();
+    t.value = ""; await loadThread(); maybeAskStoryChat();
   }
 });

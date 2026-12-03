@@ -79,9 +79,21 @@
 
   <section class="promo-wrap" id="spots">
     <h2 class="sec-title">Get seen first</h2>
-    <p class="hint" style="margin:-4px 0 10px">The top 3 spots sit above every other listing on the home page. Tap a spot to see what you get.</p>
+    <p class="spot-intro">Put your website or app at the very top of the home page. Every visitor sees it first, before all other listings.</p>
+    <div class="spot-demo" aria-hidden="true">
+      <div class="sd-label">Top of the home page</div>
+      <div class="sd-row sd-you"><span class="tag">Sponsored &middot; Spot 1</span><b>Your website or app</b><span class="sd-ok">&#10003; Verified</span></div>
+      <div class="sd-row sd-other"><i></i><i></i></div>
+      <div class="sd-row sd-other"><i></i><i></i></div>
+    </div>
+    <ul class="spot-perks">
+      <li><b>Seen by every visitor.</b> Your listing sits above all others on the home page, even for people who are not logged in.</li>
+      <li><b>On top for 7 days.</b> New listings do not push it down while your spot is active.</li>
+      <li><b>Sponsored label.</b> Buyers notice it, and your spot number shows how high you are.</li>
+    </ul>
     <div class="promo-grid" id="promo"></div>
-    <div class="row"><button class="btn gold" id="promoBtn">Book a spot</button></div>
+    <div class="hint">You need a live, verified listing. A spot brings more eyes to your listing. It does not promise a sale.</div>
+    <div class="row"><button class="btn gold" id="promoBtn">Book a spot</button><button class="btn ghost" data-info="spots-how">How it works</button></div>
   </section>
 
   <section id="demandWrap">
@@ -164,6 +176,13 @@
   <section id="newsWrap" hidden>
     <h2 class="sec-title">News and updates</h2>
     <div class="news-row" id="newsRow"></div>
+  </section>
+
+  <section id="storiesWrap">
+    <h2 class="sec-title">Stories from our community</h2>
+    <p class="hint" style="margin:-4px 0 8px">Real experiences shared by buyers and sellers. Every story is checked before it is published.</p>
+    <div class="news-row" id="storyRow" hidden></div>
+    <div class="row"><button class="btn small" id="storiesAll">Read all stories</button><button class="btn gold small" id="storyShare">Share your story</button></div>
   </section>
 
   <section class="band landing-only" data-sec="estimator">
@@ -327,6 +346,7 @@
       <button class="chip" data-tab="news" aria-pressed="false">News</button>
       <button class="chip" data-tab="stats" aria-pressed="false">Site stats</button>
       <button class="chip" data-tab="notify" aria-pressed="false">Send message</button>
+      <button class="chip" data-tab="stories" aria-pressed="false">Stories</button>
     </div>
     <div class="msg" id="adminMsg" role="status" aria-live="polite"></div>
     <div id="adminBody"></div>
@@ -428,6 +448,18 @@
     <div class="hint">You can change this any time from the bell.</div>
   </div>
 </dialog>
+<dialog id="storiesDlg"><div class="dlg"><div class="dlg-head"><h2>Community stories</h2><button class="x" data-close aria-label="Close">&times;</button></div><div id="storiesBody"></div></div></dialog>
+<dialog id="storyDlg"><div class="dlg" id="storyBody"></div></dialog>
+<dialog id="storyFormDlg"><div class="dlg" id="storyForm"></div></dialog>
+<dialog id="storyAskDlg" class="sheet">
+  <div class="dlg">
+    <div class="pa-ic" aria-hidden="true">&#127881;</div>
+    <h2 id="saTitle"></h2>
+    <p id="saText"></p>
+    <div class="row"><button class="btn gold" id="saYes">Write my story</button><button class="btn ghost" id="saNo">Maybe later</button></div>
+    <div class="hint">Stories are shown only after we approve them.</div>
+  </div>
+</dialog>
 <dialog id="valDlg">
   <div class="dlg">
     <div class="dlg-head"><h2>Value estimator</h2><button class="x" data-close aria-label="Close">&times;</button></div>
@@ -492,6 +524,8 @@
 <script src="sold.js"></script>
 <script src="demands.js"></script>
 <script src="landing.js"></script>
+<script src="stories.js"></script>
+<script src="story-ask.js"></script>
 <script src="demos.js"></script>
 <script src="admin.js"></script>
 <script src="admin-pay.js"></script>
@@ -500,6 +534,7 @@
 <script src="admin-news.js"></script>
 <script src="admin-stats.js"></script>
 <script src="admin-notify.js"></script>
+<script src="admin-stories.js"></script>
 <script src="authx.js"></script>
 <script src="auth.js"></script>
 <script src="tracker.js"></script>

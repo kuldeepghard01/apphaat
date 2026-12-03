@@ -24,6 +24,7 @@ async function confirmSold(oid, amtText, title){
   toast("Marked as sold. Congratulations!");
   load(); loadSold(); checkNotifs();
   $("mineDlg").close(); openOffers();
+  storySeen(["o" + oid]); setTimeout(() => askStory("sold"), 1200);
 }
 
 document.addEventListener("click", async e => {
