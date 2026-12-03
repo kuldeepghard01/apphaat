@@ -17,6 +17,15 @@ function infoFor(el){
   if (k === "how-connect") return ["3. Connect", `<p>Buyers send you a message and an optional offer. You reply by email and agree the deal directly.</p><p>For larger amounts, use a safe service such as Escrow.com, and always check ownership before you pay.</p>`];
   if (k === "verified") return ["Verified", "<p>The seller proved they control this website or app by placing an AppHaat code on it.</p>"];
   if (k === "unverified") return ["Not verified yet", "<p>The seller has not proved ownership yet. Ask them to verify before you pay or share anything private.</p>"];
+  if (k === "spots-how") return ["How Get seen first works", `<p>A spot is a paid place at the very top of the AppHaat home page. Your website or app is shown above every other listing, to every visitor.</p>
+    <p><b>What you get</b></p>
+    <ul><li>Seen by every visitor, even people who are not logged in.</li><li>On top for 7 days. New listings do not push it down.</li><li>A Sponsored label and your spot number, so buyers notice it.</li><li>Spot 1 is shown first, then Spot 2, then Spot 3.</li></ul>
+    <p><b>How to get one</b></p>
+    <ul><li>1. List your website or app and verify ownership.</li><li>2. Open My listings and tap Get featured.</li><li>3. Choose a spot and pay for one week.</li><li>4. We switch it on, and your listing moves to the top for 7 days.</li></ul>
+    <p><b>Prices</b></p>
+    <div class="stats">${Object.keys(SLOT_PRICES).map(Number).filter(r => r <= 3).map(r => `<div><span>Spot ${r}</span><b>${esc(money(SLOT_PRICES[r]))} / week</b></div>`).join("")}</div>
+    <p class="hint">A spot brings more eyes to your listing. It does not promise a sale. See our <a href="refund.html" target="_blank" rel="noopener">Refund policy</a>.</p>
+    <button class="btn gold" data-book>Book a spot</button>`];
   if (k === "spot") {
     const r = Number(el.dataset.rank), p = SLOT_PRICES[r], f = featured.find(x => x.rank === r);
     return [`Spot ${r} on the home page`, `<div class="stats">
@@ -24,7 +33,7 @@ function infoFor(el){
       <div><span>In rupees</span><b>about \u20B9${esc(Math.round(p * USD_INR).toLocaleString("en-IN"))}</b></div>
       <div><span>Status</span><b>${f ? "Booked until " + esc(fmtDate(f.ends)) : "Available now"}</b></div>
       <div><span>Duration</span><b>7 days</b></div></div>
-      <ul><li>Your listing appears in the Featured section at the top of the home page.</li><li>It carries a Sponsored label and your spot number.</li><li>Your listing must be live and verified.</li></ul>
+      <ul><li>${r === 1 ? "Your listing is the very first one every visitor sees." : r === 2 ? "Your listing is shown right after Spot 1." : "Your listing is shown right after Spot 2."}</li><li>It appears at the top of the home page for 7 days, above all other listings.</li><li>It carries a Sponsored label and your spot number.</li><li>Your listing must be live and verified.</li></ul>
       <p><b>How to book:</b> log in, open My listings, tap Get featured and request this spot. Pay as shown and we activate it.</p>
       <button class="btn gold" data-book>Book this spot</button>`];
   }

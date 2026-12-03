@@ -158,6 +158,7 @@ async function renderPromo(){
   const short = (x) => new Date(x).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   $("promo").innerHTML = Object.keys(SLOT_PRICES).map(Number).filter(r => r <= 3).map(r => `
     <button class="promo-card" data-info="spot" data-rank="${r}"><span class="tag">Spot ${r}</span>
+      <span class="hint">${["", "Top position", "2nd position", "3rd position"][r] || "Position " + r}</span>
       <b>${esc(money(SLOT_PRICES[r]))}<small> /wk</small></b>
       <span class="hint">${ends[r] ? "Till " + esc(short(ends[r])) : "Available"}</span></button>`).join("");
 }
