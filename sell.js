@@ -24,7 +24,7 @@ async function openSell(){
   if (!user) { openAuth("login", "Please log in to list an app or website."); return; }
   await settingsReady;
   const { data } = await sb.from("profiles").select("is_paid").eq("id", user.id).maybeSingle();
-  const paid = !!(data && data.is_paid);
+  const paid = !!(data && data.is_paid) || ACCOUNT_FEE <= 0;
   $("sellLock").hidden = paid; $("sellForm").hidden = !paid;
   if (!paid) $("sellLock").innerHTML = `Your account is not activated yet. ${ACCOUNT_FEE > 0 ? `The one-time account fee is ${esc(money(ACCOUNT_FEE))}. ` : ""}Pay it below to activate your account, then you can list your app or website. Need help? Contact ${supportHtml()}.${ACCOUNT_FEE > 0 ? `<div class="row"><button class="btn small payBtn" data-purpose="account" data-amount="${esc(ACCOUNT_FEE)}">Pay ${esc(money(ACCOUNT_FEE))}</button></div>` : ""}`;
   $("sellMsg").textContent = "";
@@ -114,7 +114,7 @@ async function openMine(){
       <div class="mrow"><strong>${esc(l.title)}</strong><span class="tag">${esc(STATUS[l.status] || l.status)}</span></div>
       <div class="meta">${l.verified ? '<span class="ok">Verified &#10003;</span>' : "<span>Not verified yet</span>"}</div>
       <div class="meta"><span>${(st[l.id] || {}).views || 0} views</span><span>${(st[l.id] || {}).views_7d || 0} in 7 days</span><span>${(ch[l.id] || new Set()).size} chats</span></div>
-      <div class="row"><button class="btn small ghost viewBtn" data-id="${esc(l.id)}">View</button>${l.status === "approved" ? `<button class="btn small ghost soldBtn" data-id="${esc(l.id)}">Mark as sold</button>` : ""}${safeUrl(l.link) ? `<a class="btn small ghost" href="${esc(safeUrl(l.link))}" target="_blank" rel="noopener noreferrer">Visit site</a>` : ""}<button class="btn small ghost editBtn" data-id="${esc(l.id)}">Edit</button><button class="btn small ghost delBtn" data-id="${esc(l.id)}">Remove</button></div>
+      <div class="row"><button class="btn small ghost viewBtn" data-id="${esc(l.id)}">View</button>${l.status === "approved" ? `<button class="btn small ghost soldBtn" data-id="${esc(l.id)}">Deal room</button>` : ""}${safeUrl(l.link) ? `<a class="btn small ghost" href="${esc(safeUrl(l.link))}" target="_blank" rel="noopener noreferrer">Visit site</a>` : ""}<button class="btn small ghost editBtn" data-id="${esc(l.id)}">Edit</button><button class="btn small ghost delBtn" data-id="${esc(l.id)}">Remove</button></div>
       ${l.verified ? "" : `<div class="row"><button class="btn small gold verOpen" data-id="${esc(l.id)}">Verify ownership (2 min)</button></div>`}
       ${l.status === "approved" && l.verified ? `<div class="row"><button class="btn small featBtn" data-id="${esc(l.id)}" data-title="${esc(l.title)}">Get featured</button></div>` : ""}
       ${inboxHtml(by[l.id] || [], l.title)}

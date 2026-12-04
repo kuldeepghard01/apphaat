@@ -12,9 +12,16 @@ const STAT_INFO = {
 
 function infoFor(el){
   const k = el.dataset.info;
-  if (k === "how-list") return ["1. List", `<p>Create an account, pay the one-time account fee (${esc(money(ACCOUNT_FEE))}), then add your app or website with its price, numbers and description.</p><p>Every listing is reviewed before it goes live.</p><button class="btn gold" data-sell>Sell now</button>`];
+  if (k === "how-escrow") return ["Safe handover with escrow", `<p>Neither side has to trust the other first. The buyer's money is held in escrow until everything is handed over and checked.</p>
+    <p><b>The 5 steps</b></p>${dlist(DEAL_STEPS.map((s, i) => (i + 1) + ". " + s.t + ". " + s.d))}
+    <p><b>For the buyer</b></p>${dlist(WHY_SAFE.buyer)}<p><b>For the seller</b></p>${dlist(WHY_SAFE.seller)}
+    <p><b>What the seller hands over (a website)</b></p>${dlist(HANDOVER_LISTS.website)}
+    <p><b>What the seller hands over (an app)</b></p>${dlist(HANDOVER_LISTS.android)}
+    <p><b>Safety rules for both sides</b></p>${dlist(DEAL_RULES)}
+    <p><b>The fee</b></p><p>Listing is free and buyers pay no fee. AppHaat takes ${esc(String(COMMISSION))}% of the agreed price, from the seller's payout, only when the deal is completed.</p>`];
+  if (k === "how-list") return ["1. List", `<p>Create a free account, then add your app or website with its price, numbers and description. You pay nothing to list. AppHaat takes ${esc(String(COMMISSION))}% only when a deal is completed.</p><p>Every listing is reviewed before it goes live.</p><button class="btn gold" data-sell>Sell now</button>`];
   if (k === "how-verify") return ["2. Get verified", `<p>Prove you own it. Put your AppHaat code on your website, in a meta tag called apphaat-verify, or in your app store description. Then tap <b>Verify now</b> in My listings.</p><p>Verified listings get a badge, rank higher in trust, and are the only ones that can book a featured spot.</p>`];
-  if (k === "how-connect") return ["3. Connect", `<p>Buyers send you a message and an optional offer. You reply by email and agree the deal directly.</p><p>For larger amounts, use a safe service such as Escrow.com, and always check ownership before you pay.</p>`];
+  if (k === "how-connect") return ["3. Connect", `<p>Buyers send you a message and an optional offer. When you accept an offer, a Deal room opens. The buyer pays into escrow, you hand over, the buyer checks, and then you are paid.</p><p>Always check ownership before you pay, and keep all messages inside AppHaat.</p><button class="btn gold" data-info="how-escrow">See the full handover guide</button>`];
   if (k === "verified") return ["Verified", "<p>The seller proved they control this website or app by placing an AppHaat code on it.</p>"];
   if (k === "unverified") return ["Not verified yet", "<p>The seller has not proved ownership yet. Ask them to verify before you pay or share anything private.</p>"];
   if (k === "spots-how") return ["How Get seen first works", `<p>A spot is a paid place at the very top of the AppHaat home page. Your website or app is shown above every other listing, to every visitor.</p>

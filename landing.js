@@ -1,5 +1,6 @@
 /* AppHaat: landing sections for visitors, and the member dashboard for people who are logged in */
-const CAT_ICON = { "Games": "\u{1F3AE}", "Tools & Utilities": "\u{1F6E0}\uFE0F", "Social": "\u{1F4AC}", "Shopping & E-commerce": "\u{1F6D2}", "Education": "\u{1F393}", "Finance": "\u{1F4B0}", "Entertainment": "\u{1F3AC}", "Health & Fitness": "\u{1F4AA}", "Travel": "\u2708\uFE0F", "Blog & Content": "\u{1F4DD}", "SaaS & Business": "\u{1F4CA}", "Other": "\u{1F9E9}" };
+const icn = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const CAT_ICON = { "Games": icn("game"), "Tools & Utilities": icn("wrench"), "Social": icn("chat"), "Shopping & E-commerce": icn("cart"), "Education": icn("cap"), "Finance": icn("coin"), "Entertainment": icn("film"), "Health & Fitness": icn("fit"), "Travel": icn("plane"), "Blog & Content": icn("doc"), "SaaS & Business": icn("brief"), "Other": icn("grid") };
 
 function setStat(id, n){
   const el = $(id);
@@ -57,6 +58,8 @@ async function renderMember(){
   if (pend) items.push(card(pend + (pend === 1 ? " listing is" : " listings are") + " waiting for review", "We review every listing before it goes live.", ""));
   if (waiting.length) items.push(card(waiting.length + (waiting.length === 1 ? " offer needs" : " offers need") + " your answer", "Accept, decline or counter.", '<button class="btn small" data-go="offers">Open offers</button>'));
   if (unread) items.push(card(unread + " unread " + (unread === 1 ? "alert" : "alerts"), "See what is new.", '<button class="btn small" data-go="notifs">Open alerts</button>'));
+  const dres = await sb.from("deals").select("id").or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`).not("status", "in", "(completed,cancelled,refunded)");
+  if (dres.data && dres.data.length) items.unshift(card("Deals in progress (" + dres.data.length + ")", "Pay safely, hand over step by step and get paid in the Deal room.", '<button class="btn small gold" data-go="deals">Open my deals</button>'));
   if (typeof pushOk === "function") {
     if (isIOS && !isStandalone) items.push(card("Get alerts on your iPhone", "Add AppHaat to your Home Screen (Share, then Add to Home Screen) and open it from there. Then you can turn alerts on.", ""));
     else if (pushOk() && Notification.permission === "default") items.push(card("Turn on alerts", "Know the moment a buyer contacts you or makes an offer.", '<button class="btn small gold" id="memPush">Turn on alerts</button>'));
@@ -78,7 +81,7 @@ async function loadNews(){
 }
 
 const GO = {
-  sell: () => openSell(), mine: () => openMine(), offers: () => openOffers(), inbox: () => openInbox(), wish: () => openWishlist(),
+  sell: () => openSell(), deals: () => openMyDeals(), stories: () => openStories("all"), mine: () => openMine(), offers: () => openOffers(), inbox: () => openInbox(), wish: () => openWishlist(),
   dash: () => openDashboard(), post: () => openDemandForm(), estimate: () => openEstimator(false), browse: () => openBrowse(),
   demand: () => { demTab = "all"; openDemands(); }, notifs: () => openNotifs()
 };
@@ -103,3 +106,5 @@ setTimeout(() => {
   if (b.classList.contains("auth-pending")) { b.classList.remove("auth-pending"); b.classList.add("out"); }
 }, 6000);
 loadNews();
+
+settingsReady.then(() => document.querySelectorAll("[data-commission]").forEach(el => { el.textContent = String(COMMISSION); }));

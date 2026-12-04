@@ -35,7 +35,7 @@ document.addEventListener("click", async e => {
     if (!ok.length) { toast("First accept an offer from a buyer (Profile > Offers). Then you can mark the sale."); return; }
     if (ok.length > 1) { $("mineDlg").close(); openOffers(); toast("Several offers are accepted. Tap Mark as sold on the one you want."); return; }
     const l = mineCache.find(x => x.id === b.dataset.id) || {};
-    confirmSold(ok[0].id, cm(ok[0].amount, ok[0].currency), l.title || "this listing");
+    openDealByOffer(ok[0].id);
     return;
   }
   const s = e.target.closest(".offSold");

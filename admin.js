@@ -35,6 +35,7 @@ async function renderAdmin(){
     if (adminTab === "listings") body.innerHTML = await adminListings();
     else if (adminTab === "requests") body.innerHTML = await adminRequests();
     else if (adminTab === "users") body.innerHTML = await adminUsers();
+    else if (adminTab === "deals") body.innerHTML = await adminDeals();
     else if (adminTab === "stories") body.innerHTML = await adminStories();
     else if (adminTab === "notify") body.innerHTML = await adminNotify();
     else if (adminTab === "stats") body.innerHTML = await adminStats();
@@ -131,6 +132,13 @@ function adminSettings(){
   const prices = Object.keys(SLOT_PRICES).map(Number).sort((a, b) => a - b).map(k => SLOT_PRICES[k]).join(",");
   return `<label for="cFee">Account fee (${esc(CURRENCY)})</label>
     <input class="f" id="cFee" type="number" min="0" step="any" value="${esc(ACCOUNT_FEE)}">
+    <label for="cComm">Commission on completed deals (%)</label>
+    <input class="f" id="cComm" type="number" min="0" max="50" step="any" value="${esc(COMMISSION)}">
+    <div class="hint">Taken from the seller's payout when a deal is completed in the Deal room.</div>
+    <label for="cEscrow">Escrow page link (optional). Buyers see an "Open the escrow page" button</label>
+    <input class="f" id="cEscrow" type="text" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(ESCROW_URL)}">
+    <label for="cInspect">Days the buyer gets to check after the handover</label>
+    <input class="f" id="cInspect" type="number" min="1" max="30" step="1" value="${esc(INSPECT_DAYS)}">
     <label for="cSlots">Slot prices per week, Rank 1 first</label>
     <input class="f" id="cSlots" type="text" value="${esc(prices)}">
     <div class="hint">Separate with commas. Each number is one slot, so 20,15,10 means 3 slots and Rank 1 costs 20. Add more numbers to add more slots (up to 20).</div>
@@ -176,7 +184,12 @@ document.addEventListener("click", async e => {
   if (banLink && !/^https?:\/\//i.test(banLink)) banLink = "https://" + banLink;
   if (banLink && !safeUrl(banLink)) { m.className = "msg err"; m.textContent = "The banner link must be a valid web address, for example https://example.com"; return; }
   m.className = "msg"; m.textContent = "Saving...";
-  const rows = [{ key: "account_fee", value: String(fee) }, { key: "slot_prices", value: parts.join(",") }, { key: "support_email", value: $("cMail").value.trim() }, { key: "online_pay", value: $("cOnline").value }, { key: "auth_providers", value: $("cAuth").value.trim().toLowerCase() }, { key: "business_name", value: $("cBiz").value.trim() }, { key: "support_phone", value: $("cPhone").value.trim() }, { key: "business_address", value: $("cAddr").value.trim() }, { key: "free_limit", value: String(Math.floor(Number($("cFree").value))) }, { key: "usd_inr", value: String(Number($("cRate").value)) }, { key: "fx_rates", value: $("cFx").value.trim() }, { key: "banner_text", value: $("cBan").value.trim() }, { key: "banner_link", value: banLink }];
+  let escrowUrl = $("cEscrow").value.trim();
+  if (escrowUrl && !/^https?:\/\//i.test(escrowUrl)) escrowUrl = "https://" + escrowUrl;
+  if (escrowUrl && !safeUrl(escrowUrl)) { m.className = "msg err"; m.textContent = "The escrow link must be a valid web address."; return; }
+  const comm = Number($("cComm").value);
+  if (!(comm >= 0 && comm <= 50)) { m.className = "msg err"; m.textContent = "The commission must be between 0 and 50."; return; }
+  const rows = [{ key: "commission_pct", value: String(comm) }, { key: "escrow_url", value: escrowUrl }, { key: "inspect_days", value: String(Math.min(30, Math.max(1, Math.round(Number($("cInspect").value) || 3)))) }, { key: "account_fee", value: String(fee) }, { key: "slot_prices", value: parts.join(",") }, { key: "support_email", value: $("cMail").value.trim() }, { key: "online_pay", value: $("cOnline").value }, { key: "auth_providers", value: $("cAuth").value.trim().toLowerCase() }, { key: "business_name", value: $("cBiz").value.trim() }, { key: "support_phone", value: $("cPhone").value.trim() }, { key: "business_address", value: $("cAddr").value.trim() }, { key: "free_limit", value: String(Math.floor(Number($("cFree").value))) }, { key: "usd_inr", value: String(Number($("cRate").value)) }, { key: "fx_rates", value: $("cFx").value.trim() }, { key: "banner_text", value: $("cBan").value.trim() }, { key: "banner_link", value: banLink }];
   const r = await sb.from("settings").upsert(rows).select("key");
   if (r.error || !r.data || !r.data.length) { m.className = "msg err"; m.textContent = "Could not save: " + (r.error ? r.error.message : "nothing was saved. Make sure the latest SQL was run."); return; }
   await loadSettings(); paintBanner();

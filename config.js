@@ -21,6 +21,7 @@ let AUTH_PROVIDERS = []; // social login buttons to show, set from the admin pan
 let BIZ = { name: "", address: "", phone: "" }; // business details shown on the Contact page, set in Admin > Settings
 let ONLINE_PAY = false; // automatic online payments (Razorpay), switched on in the admin panel
 let FREE_LIMIT = 100; // first N sign-ups get a free account, set from the admin panel
+let COMMISSION = 12, ESCROW_URL = "", INSPECT_DAYS = 3; // set from the admin panel (Settings)
 let ACCOUNT_FEE = 5; // set from the admin panel (Settings)
 const CATEGORIES = ["Games", "Tools & Utilities", "Social", "Shopping & E-commerce", "Education", "Finance", "Entertainment", "Health & Fitness", "Travel", "Blog & Content", "SaaS & Business", "Other"];
 const CURRENCY = "$"; // change to "₹" if you want rupees
@@ -63,6 +64,9 @@ async function loadSettings(){
     if (r.key === "banner_image") BANNER.image = r.value || "";
     if (r.key === "banner_ratio") BANNER.ratio = r.value || "";
     if (r.key === "account_fee") ACCOUNT_FEE = Number(r.value) || 0;
+    if (r.key === "commission_pct") COMMISSION = Math.min(50, Math.max(0, Number(r.value) || 0));
+    if (r.key === "escrow_url") ESCROW_URL = r.value || "";
+    if (r.key === "inspect_days") INSPECT_DAYS = Math.max(1, Number(r.value) || 3);
     if (r.key === "slot_prices") {
       const p = String(r.value).split(",").map(x => Number(x.trim())).filter(x => isFinite(x) && x >= 0).slice(0, 20);
       if (p.length) { SLOT_PRICES = {}; p.forEach((v, i) => { SLOT_PRICES[i + 1] = v; }); }
