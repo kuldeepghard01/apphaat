@@ -46,7 +46,7 @@ async function renderAdmin(){
     else body.innerHTML = await adminReports();
   } catch (err) {
     console.error(err);
-    body.innerHTML = '<div class="empty">Could not load this section. Check that the admin SQL was run.</div>';
+    body.innerHTML = '<div class="empty">Could not load this section.<br><small>' + esc(String((err && err.message) || err)) + '</small><br>Check that the SQL was run and that all files were uploaded.</div>';
   }
 }
 /* Supabase says "success" even when security rules block a change, so check that a row really changed */
