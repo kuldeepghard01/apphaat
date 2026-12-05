@@ -1,7 +1,7 @@
 -- ============ AppHaat: Deal room (escrow handover) and 12% commission ============
 
 -- 1. Settings: commission 12%, no account fee
-insert into public.settings (key, value) values ('commission_pct', '12'), ('escrow_url', ''), ('inspect_days', '3')
+insert into public.settings (key, value) values ('commission_pct', '12'), ('escrow_url', ''), ('inspect_days', '3'), ('payment_mode', 'escrow')
 on conflict (key) do nothing;
 insert into public.settings (key, value) values ('account_fee', '0')
 on conflict (key) do update set value = '0';
@@ -90,6 +90,7 @@ begin
   update public.offers set status = 'rejected' where listing_id = l.id and id <> o.id and status in ('pending', 'accepted');
   perform public.push_notice(o.buyer_id, 'deal', 'Deal agreed. Next: pay into escrow', l.title, l.id);
   perform public.push_notice(l.owner_id, 'deal', 'Deal agreed. Waiting for the buyer''s payment', l.title, l.id);
+  perform public.push_notice_admins('deal', 'New deal: create the escrow transaction', l.title, l.id);
   return did;
 end; $$;
 

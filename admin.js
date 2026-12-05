@@ -132,6 +132,8 @@ function adminSettings(){
   const prices = Object.keys(SLOT_PRICES).map(Number).sort((a, b) => a - b).map(k => SLOT_PRICES[k]).join(",");
   return `<label for="cFee">Account fee (${esc(CURRENCY)})</label>
     <input class="f" id="cFee" type="number" min="0" step="any" value="${esc(ACCOUNT_FEE)}">
+    <label for="cMode">How buyers pay for a deal</label>
+    <select class="f" id="cMode"><option value="escrow">Through an escrow company (recommended)</option><option value="manual" ${PAYMENT_MODE === "manual" ? "selected" : ""}>To AppHaat's own account (only if your CA or lawyer agrees)</option></select>
     <label for="cComm">Commission on completed deals (%)</label>
     <input class="f" id="cComm" type="number" min="0" max="50" step="any" value="${esc(COMMISSION)}">
     <div class="hint">Taken from the seller's payout when a deal is completed in the Deal room.</div>
@@ -189,7 +191,7 @@ document.addEventListener("click", async e => {
   if (escrowUrl && !safeUrl(escrowUrl)) { m.className = "msg err"; m.textContent = "The escrow link must be a valid web address."; return; }
   const comm = Number($("cComm").value);
   if (!(comm >= 0 && comm <= 50)) { m.className = "msg err"; m.textContent = "The commission must be between 0 and 50."; return; }
-  const rows = [{ key: "commission_pct", value: String(comm) }, { key: "escrow_url", value: escrowUrl }, { key: "inspect_days", value: String(Math.min(30, Math.max(1, Math.round(Number($("cInspect").value) || 3)))) }, { key: "account_fee", value: String(fee) }, { key: "slot_prices", value: parts.join(",") }, { key: "support_email", value: $("cMail").value.trim() }, { key: "online_pay", value: $("cOnline").value }, { key: "auth_providers", value: $("cAuth").value.trim().toLowerCase() }, { key: "business_name", value: $("cBiz").value.trim() }, { key: "support_phone", value: $("cPhone").value.trim() }, { key: "business_address", value: $("cAddr").value.trim() }, { key: "free_limit", value: String(Math.floor(Number($("cFree").value))) }, { key: "usd_inr", value: String(Number($("cRate").value)) }, { key: "fx_rates", value: $("cFx").value.trim() }, { key: "banner_text", value: $("cBan").value.trim() }, { key: "banner_link", value: banLink }];
+  const rows = [{ key: "payment_mode", value: $("cMode").value === "manual" ? "manual" : "escrow" }, { key: "commission_pct", value: String(comm) }, { key: "escrow_url", value: escrowUrl }, { key: "inspect_days", value: String(Math.min(30, Math.max(1, Math.round(Number($("cInspect").value) || 3)))) }, { key: "account_fee", value: String(fee) }, { key: "slot_prices", value: parts.join(",") }, { key: "support_email", value: $("cMail").value.trim() }, { key: "online_pay", value: $("cOnline").value }, { key: "auth_providers", value: $("cAuth").value.trim().toLowerCase() }, { key: "business_name", value: $("cBiz").value.trim() }, { key: "support_phone", value: $("cPhone").value.trim() }, { key: "business_address", value: $("cAddr").value.trim() }, { key: "free_limit", value: String(Math.floor(Number($("cFree").value))) }, { key: "usd_inr", value: String(Number($("cRate").value)) }, { key: "fx_rates", value: $("cFx").value.trim() }, { key: "banner_text", value: $("cBan").value.trim() }, { key: "banner_link", value: banLink }];
   const r = await sb.from("settings").upsert(rows).select("key");
   if (r.error || !r.data || !r.data.length) { m.className = "msg err"; m.textContent = "Could not save: " + (r.error ? r.error.message : "nothing was saved. Make sure the latest SQL was run."); return; }
   await loadSettings(); paintBanner();

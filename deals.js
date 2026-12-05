@@ -20,13 +20,13 @@ function dealStepper(d){
 }
 function dealMoney(d){
   return `<div class="dmoney"><div><span>Deal price</span><b>${esc(cm(d.price, d.currency))}</b></div><div><span>AppHaat fee (${esc(String(d.commission_pct))}%)</span><b>${esc(cm(d.commission, d.currency))}</b></div><div><span>Seller receives</span><b>${esc(cm(d.seller_gets, d.currency))}</b></div></div>
-    <div class="hint">The buyer pays only the deal price. AppHaat's fee is taken from the seller's payout, and only when the deal is completed.</div>`;
+    <div class="hint">The buyer pays only the deal price. AppHaat's fee is taken from the seller's payout, and only when the deal is completed.</div>${PAYMENT_MODE === "escrow" ? '<div class="hint">The escrow company charges its own fee on top, shared as agreed in the escrow invitation. Very small deals pay a higher share because of the escrow minimum fee.</div>' : ""}`;
 }
 const dlist = (arr) => `<ul class="dlist">${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const dcard = (cls, h, body) => `<div class="dnow ${cls}"><div class="dnow-h">${h}</div>${body}</div>`;
 
 function payoutForm(d){
-  return `<label for="dlPayout">Where should we send your payout? (UPI ID, PayPal email or bank details)</label><input class="f" id="dlPayout" maxlength="300" value="${esc(d.payout_info || "")}">
+  return `<label for="dlPayout">${PAYMENT_MODE === "escrow" ? "Your email on the escrow (we invite you there to get paid)" : "Where should we send your payout? (UPI ID, PayPal email or bank details)"}</label><input class="f" id="dlPayout" maxlength="300" value="${esc(d.payout_info || "")}">
     <div class="row"><button class="btn small ghost dlPayInfo">Save payout details</button></div>`;
 }
 
@@ -37,6 +37,12 @@ function dealNow(d, role, methods){
   if (s === "refunded") return dcard("end", "The buyer was refunded", `<p>The payment went back to the buyer${d.refund_ref ? ". Reference: <b>" + esc(d.refund_ref) + "</b>" : ""}. The listing is open for new offers.</p>`);
   if (s === "disputed") return dcard("warn", "Our team is looking at the problem", `<p>${esc(d.dispute_reason || "")}</p><p>The money stays in escrow. We will contact both of you. Please keep your messages in AppHaat chat.</p>`);
   if (role === "buyer") {
+    if (s === "awaiting_payment" && PAYMENT_MODE === "escrow") {
+      const elink = safeUrl(ESCROW_URL) ? `<div class="row"><a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(safeUrl(ESCROW_URL))}">Open the escrow</a></div>` : "";
+      return dcard("go", "Your turn: pay into escrow", `<p>AppHaat sets up a protected escrow transaction for this deal and emails you an invitation (check your inbox and spam). Pay the full price of <b>${esc(price)}</b> inside the escrow, never to the seller directly. The seller gets nothing until you approve.</p>${elink}
+        <label for="dlRef">Escrow transaction number (from the invitation)</label><input class="f" id="dlRef" maxlength="120">
+        <div class="row"><button class="btn gold dlPay">I have paid</button><button class="btn ghost small dlCancel">Cancel the deal</button></div>`);
+    }
     if (s === "awaiting_payment") {
       const link = safeUrl(ESCROW_URL) ? `<div class="row"><a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(safeUrl(ESCROW_URL))}">Open the escrow page</a></div>` : "";
       const pm = methods.map(x => methodHtml(x, usd, inr)).join("");
@@ -45,7 +51,7 @@ function dealNow(d, role, methods){
         <label for="dlRef">Payment reference (UTR or transaction ID)</label><input class="f" id="dlRef" maxlength="120">
         <div class="row"><button class="btn gold dlPay">I have paid</button><button class="btn ghost small dlCancel">Cancel the deal</button></div>`);
     }
-    if (s === "payment_review") return dcard("wait", "We are checking your payment", `<p>You said you paid. Reference: <b>${esc(d.pay_ref || "")}</b>. We confirm it, usually within a few hours. Nothing goes to the seller.</p>`);
+    if (s === "payment_review") return dcard("wait", "We are checking your payment", `<p>You said you paid. Reference: <b>${esc(d.pay_ref || "")}</b>. ${PAYMENT_MODE === "escrow" ? "We check that the escrow shows your payment as secured." : "We confirm it, usually within a few hours."} Nothing goes to the seller.</p>`);
     if (s === "in_escrow") return dcard("wait", "Your payment is secured", `<p>The seller will now hand over. We will tell you as soon as they do. This is what you should receive:</p>${dlist(handoverList(d.platform))}`);
     if (s === "handed_over") {
       const late = d.inspect_until && new Date(d.inspect_until) < new Date();
@@ -56,7 +62,7 @@ function dealNow(d, role, methods){
         <div class="row"><button class="btn gold dlOk" disabled>Everything is fine. Release payment</button></div>
         <div class="hint">If something is wrong, raise a problem below. Do not confirm.</div>`);
     }
-    if (s === "payout_pending") return dcard("wait", "You confirmed. Thank you", "<p>We are paying the seller now. The deal will show as completed in a short while.</p>");
+    if (s === "payout_pending") return dcard("wait", "You confirmed. Thank you", PAYMENT_MODE === "escrow" ? "<p><b>One more step:</b> open the escrow and approve the transaction there too, so the money is released to the seller. The deal shows as completed when the escrow is done.</p>" : "<p>We are paying the seller now. The deal will show as completed in a short while.</p>");
     if (s === "completed") return dcard("done", "Deal completed", `<p>The ${esc(d.title)} is now yours. Congratulations! Please change all passwords and keys if you have not yet.</p><div class="row"><button class="btn gold small" id="storyShare">Share your story</button></div>`);
   }
   if (role === "seller") {
@@ -65,7 +71,7 @@ function dealNow(d, role, methods){
       <label for="dlNote">What did you hand over? (a record for both sides)</label><textarea class="f" id="dlNote" maxlength="1000" placeholder="For example: domain transfer code sent, hosting moved, backup and logins shared."></textarea>
       ${payoutForm(d)}<div class="row"><button class="btn gold dlHand">I have handed everything over</button></div>`);
     if (s === "handed_over") return dcard("wait", "Waiting for the buyer to check", `<p>You handed over on ${esc(fdate(d.handed_at))}. The buyer can check until <b>${esc(fdate(d.inspect_until))}</b>. If you have not heard by then, our team will step in.</p>${payoutForm(d)}`);
-    if (s === "payout_pending") return dcard("wait", "The buyer confirmed", `<p>Your payout of <b>${esc(cm(d.seller_gets, d.currency))}</b> is being prepared. Make sure your payout details are right:</p>${payoutForm(d)}`);
+    if (s === "payout_pending") return dcard("wait", "The buyer confirmed", `<p>Your payout of <b>${esc(cm(d.seller_gets, d.currency))}</b> ${PAYMENT_MODE === "escrow" ? "is being released by the escrow. Watch your email for it." : "is being prepared. Make sure your payout details are right:"}</p>${payoutForm(d)}`);
     if (s === "completed") return dcard("done", "Deal completed. You were paid", `<p><b>${esc(cm(d.seller_gets, d.currency))}</b> was sent to you${d.payout_ref ? ". Reference: <b>" + esc(d.payout_ref) + "</b>" : ""}. Congratulations!</p><div class="row"><button class="btn gold small" id="storyShare">Share your story</button></div>`);
   }
   return "";
