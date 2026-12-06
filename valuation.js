@@ -9,7 +9,8 @@ const VAL_MODELS = {
   community: { label: "Community, media or marketplace", low: 1.2, high: 3.5,  rev: [0.4, 1.2], basis: "sold at about 1.6x annual profit on average, and 3.9x for the top quarter" }
 };
 const TREND_SCORE = { growing: 1, stable: 0.5, declining: 0 };
-let lastEst = null, estFromSell = false;
+let lastEst = null, estFromSell = false, lastIn = null, pendingFill = null;
+const SELL_NOW = '<div class="row"><button class="btn gold vSellBtn">Sell now</button></div>';
 
 const sig2 = (n) => { if (n < 100) return Math.round(n); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
 const fm = (n, cur) => (cur === "INR" ? "\u20B9" : "$") + sig2(n).toLocaleString(cur === "INR" ? "en-IN" : "en-US");
@@ -44,7 +45,7 @@ function tipsFor(r, i){
 function renderEstimate(i, r){
   const cur = i.cur, m = VAL_MODELS[i.type];
   if (r.mode === "none") return '<div class="safe">We need your monthly revenue to estimate a value. Assets with no revenue are priced on future potential, which we cannot estimate reliably.</div>';
-  lastEst = { cur, low: r.low, high: r.high };
+  lastEst = { cur, low: r.low, high: r.high }; lastIn = i;
   let ask = "";
   if (i.ask > 0) {
     ask = i.ask < r.low ? "Your asking price is below the estimated range. You may be underpricing."
@@ -61,10 +62,11 @@ function renderEstimate(i, r){
   return `<div class="stats"><div style="grid-column:1/-1"><span>Estimated value range</span><b style="font-size:22px">${esc(fm(r.low, cur))} to ${esc(fm(r.high, cur))}</b></div>
       <div><span>Confidence</span><b>${esc(r.conf)}</b></div><div><span>Method</span><b>${r.mode === "profit" ? "Profit multiple" : "Revenue multiple"}</b></div></div>
     ${ask}
-    ${estFromSell ? '<div class="row"><button class="btn gold small" id="vUse">Use the middle of this range as my price</button></div>' : ""}
+    ${estFromSell ? '<div class="row"><button class="btn gold small" id="vUse">Use the middle of this range as my price</button></div>' : SELL_NOW + '<div class="hint">We copy your numbers into the sell form, so you do not type them again.</div>'}
     <h3 style="font-size:16px;margin:12px 0 4px">How we calculated it</h3><ul class="info-body">${how}</ul>
     ${r.mode === "profit" ? `<h3 style="font-size:16px;margin:12px 0 4px">What can raise your value</h3><ul class="info-body">${tipsFor(r, i).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    <div class="hint">This is an estimate, not a guaranteed market value. Real sale prices can be higher or lower. It uses public sale data by category (reviewed ${esc(VAL_REVIEWED)}) and the numbers you enter, which AppHaat does not verify. For a big deal, get a professional valuation.</div>`;
+    <div class="hint">This is an estimate, not a guaranteed market value. Real sale prices can be higher or lower. It uses public sale data by category (reviewed ${esc(VAL_REVIEWED)}) and the numbers you enter, which AppHaat does not verify. For a big deal, get a professional valuation.</div>
+    ${estFromSell ? "" : SELL_NOW}`;
 }
 
 function openEstimator(fromSell){
@@ -96,4 +98,23 @@ document.addEventListener("click", e => {
   if (!e.target.closest("#vUse") || !lastEst) return;
   $("sPrice").value = sig2((lastEst.low + lastEst.high) / 2); $("sCur").value = lastEst.cur;
   $("valDlg").close(); toast("Price filled in. You can still change it.");
+});
+
+/* "Sell now": copy the numbers from the estimate into the sell form (only into empty boxes, so a saved draft is never overwritten) */
+const SELL_FILL = { content: ["website", "Blog & Content"], ecommerce: ["website", "Shopping & E-commerce"], saas: ["website", "SaaS & Business"], app: ["", ""], community: ["website", "Social"] };
+function applySellFill(){
+  if (!pendingFill) return;
+  const f = pendingFill; pendingFill = null;
+  const set = (id, v) => { const el = $(id); if (el && v !== "" && v != null && el.value === "") { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); } };
+  if ($("sPrice").value === "") { $("sCur").value = f.cur; $("sCur").dispatchEvent(new Event("input", { bubbles: true })); }
+  set("sType", f.type); set("sCat", f.cat); set("sPrice", f.price);
+  set("sRev", f.rev); set("sProfit", f.profit); set("sAge", f.age); set("sTraffic", f.traffic);
+  toast("Your numbers were copied into the form. Check them and add the rest.");
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".vSellBtn") || !lastEst || !lastIn) return;
+  const i = lastIn, m = SELL_FILL[i.type] || ["", ""];
+  pendingFill = { type: m[0], cat: m[1], cur: lastEst.cur, price: sig2((lastEst.low + lastEst.high) / 2), rev: i.revenue, profit: Math.max(0, i.revenue - i.expenses), age: i.age, traffic: i.traffic || "" };
+  $("valDlg").close();
+  openSell();
 });

@@ -29,6 +29,7 @@ async function openSell(){
   if (!paid) $("sellLock").innerHTML = `Your account is not activated yet. ${ACCOUNT_FEE > 0 ? `The one-time account fee is ${esc(money(ACCOUNT_FEE))}. ` : ""}Pay it below to activate your account, then you can list your app or website. Need help? Contact ${supportHtml()}.${ACCOUNT_FEE > 0 ? `<div class="row"><button class="btn small payBtn" data-purpose="account" data-amount="${esc(ACCOUNT_FEE)}">Pay ${esc(money(ACCOUNT_FEE))}</button></div>` : ""}`;
   $("sellMsg").textContent = "";
   $("sellDlg").showModal();
+  applySellFill();
 }
 $("sellGo").onclick = async () => {
   const m = $("sellMsg"); m.className = "msg err";

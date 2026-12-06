@@ -438,7 +438,9 @@ const I18N = { hi: { t: {
 "Completed": "पूरी हुई",
 "Problem raised": "समस्या बताई गई",
 "Cancelled": "रद्द",
-"Refunded": "वापस किया गया"
+"Refunded": "वापस किया गया",
+"We copy your numbers into the sell form, so you do not type them again.": "हम आपके नंबर बेचने के फ़ॉर्म में कॉपी कर देते हैं, ताकि आपको दोबारा न लिखने पड़ें।",
+"Your numbers were copied into the form. Check them and add the rest.": "आपके नंबर फ़ॉर्म में कॉपी हो गए। उन्हें जाँचें और बाकी जानकारी जोड़ें।"
 },
  p: [
   [/^See all (\d+) listings$/, m => `सभी ${m[1]} लिस्टिंग देखें`],
