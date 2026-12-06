@@ -1,5 +1,5 @@
 /* AppHaat: step-by-step ownership verification (opens right after a listing is submitted) */
-let verifyFor = null, verifyMethod = "meta";
+let verifyBot = false, verifyFor = null, verifyMethod = "meta";
 
 async function openVerify(id){
   if (!user) { openAuth("login"); return; }
@@ -9,6 +9,7 @@ async function openVerify(id){
   if (!l) { $("verBody").innerHTML = '<div class="empty">Could not load this listing.</div>'; return; }
   verifyFor = l;
   verifyMethod = l.type === "website" ? "meta" : "store";
+  verifyBot = l.type === "bot";
   paintVerify();
 }
 
@@ -35,6 +36,10 @@ function stepsFor(l, m){
   if (m === "dns") return `<ol class="steps"><li>Log in where you bought your domain (GoDaddy, Namecheap, Cloudflare and others).</li>
     <li>Add a TXT record for <b>${esc(host || "your domain")}</b>. Name: <b>@</b> (or leave empty). Value:${copyRow("apphaat-verify=" + code, "Copy value")}</li>
     <li>Wait a few minutes (sometimes a few hours), then tap <b>Check now</b>.</li></ol>`;
+  if (verifyBot) return `<ol class="steps"><li>Open the place where your bot or automation is described: for a Telegram bot use BotFather and the /setdescription command, for a website or tool use its page.</li>
+    <li>Add this line to the description.${copyRow("AppHaat verify: " + code, "Copy line")}</li>
+    <li>Save it, and make sure the link you listed shows that description.</li>
+    <li>Come back and tap <b>Check now</b>. If our check cannot see it, use the manual check below.</li></ol>`;
   return `<ol class="steps"><li>Open your developer console (Google Play Console or App Store Connect) and open this app's store listing.</li>
     <li>Add this line at the end of the full description.${copyRow("AppHaat verify: " + code, "Copy line")}</li>
     <li>Publish the update. Store updates can take a few hours or a day.</li>
@@ -45,8 +50,8 @@ function paintVerify(){
   const l = verifyFor, isSite = l.type === "website";
   $("verTitle").textContent = "Verify " + l.title;
   if (l.verified) { $("verBody").innerHTML = '<div class="safe ok"><b>Verified.</b> Your listing now has the Verified badge, and you can book featured spots.</div><div class="row"><button class="btn" data-close>Done</button></div>'; return; }
-  const methods = isSite ? [["meta", "Meta tag (easiest)"], ["file", "Upload a file"], ["dns", "DNS record"]] : [["store", "App description"]];
-  $("verBody").innerHTML = `<p style="margin-top:0">Prove that you own this ${isSite ? "website" : "app"}. It takes about 2 minutes. Verified listings get a <b>Verified badge</b>, buyers trust them more, and only they can book featured spots.</p>
+  const methods = isSite ? [["meta", "Meta tag (easiest)"], ["file", "Upload a file"], ["dns", "DNS record"]] : verifyBot ? [["store", "Bot description or page"], ["meta", "Meta tag (if it has a website)"], ["file", "Upload a file"], ["dns", "DNS record"]] : [["store", "App description"]];
+  $("verBody").innerHTML = `<p style="margin-top:0">Prove that you own this ${isSite ? "website" : verifyBot ? "bot" : "app"}. It takes about 2 minutes. Verified listings get a <b>Verified badge</b>, buyers trust them more, and only they can book featured spots.</p>
     <div class="hint">Your code</div>${copyRow(l.verify_code, "Copy code")}
     ${methods.length > 1 ? `<div class="chips" style="margin:10px 0">${methods.map(([k, t]) => `<button class="chip verM" data-m="${k}" aria-pressed="${k === verifyMethod}">${t}</button>`).join("")}</div>` : ""}
     ${stepsFor(l, verifyMethod)}

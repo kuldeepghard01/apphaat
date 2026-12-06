@@ -23,7 +23,7 @@ let ONLINE_PAY = false; // automatic online payments (Razorpay), switched on in 
 let FREE_LIMIT = 100; // first N sign-ups get a free account, set from the admin panel
 let COMMISSION = 12, ESCROW_URL = "", INSPECT_DAYS = 3, PAYMENT_MODE = "escrow"; // set from the admin panel (Settings)
 let ACCOUNT_FEE = 5; // set from the admin panel (Settings)
-const CATEGORIES = ["Games", "Tools & Utilities", "Social", "Shopping & E-commerce", "Education", "Finance", "Entertainment", "Health & Fitness", "Travel", "Blog & Content", "SaaS & Business", "Other"];
+const CATEGORIES = ["Games", "Tools & Utilities", "Social", "Shopping & E-commerce", "Education", "Finance", "Entertainment", "Health & Fitness", "Travel", "Blog & Content", "SaaS & Business", "AI & Automation", "Other"];
 const CURRENCY = "$"; // change to "₹" if you want rupees
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -79,5 +79,6 @@ const settingsReady = loadSettings();
 /* Type shown to visitors: Website, Android app, iOS app, or both */
 function platformLabel(l){
   if (l.type === "website") return "Website";
+  if (l.type === "bot") return "AI automation or bot";
   return ({ android: "Android app", ios: "iOS app", cross: "Android & iOS app" })[l.platform] || "App";
 }

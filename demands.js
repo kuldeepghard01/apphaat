@@ -2,8 +2,9 @@
 let demands = [], myDemandIds = new Set(), myLive = [], demTab = "all", demType = "all";
 const DEM_ICON = '<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>';
 const demBudget = (d) => (d.budget_max > 0 ? (d.budget_min > 0 ? cm(d.budget_min, d.currency) + " to " : "Up to ") + cm(d.budget_max, d.currency) : "Set your budget");
-const DEM_TYPES = { any: "Any type", website: "Website", android: "Android app", ios: "iOS app" };
-const typeFits = (t, l) => t === "any" || (t === "website" ? l.type === "website" : l.type === "app" && (l.platform === t || l.platform === "cross"));
+const DEM_TYPES = { any: "Any type", website: "Website", android: "Android app", ios: "iOS app", bot: "AI automation or bot" };
+const DEM_CHIP = { all: "All", website: "Websites", android: "Android apps", ios: "iOS apps", bot: "AI & bots" };
+const typeFits = (t, l) => t === "any" || (t === "website" ? l.type === "website" : t === "bot" ? l.type === "bot" : l.type === "app" && (l.platform === t || l.platform === "cross"));
 
 async function loadDemands(){
   const { data } = await sb.from("demand_board").select("*").order("created_at", { ascending: false }).limit(60);
@@ -55,7 +56,7 @@ async function openDemands(){
     return;
   }
   const n = (t) => demands.filter(d => t === "all" || d.type === t || d.type === "any").length;
-  const chips = `<div class="chips" style="margin-bottom:12px">${["all", "website", "android", "ios"].map(t => `<button class="chip demType" data-t="${t}" aria-pressed="${demType === t}">${t === "all" ? "All" : DEM_TYPES[t] + "s"} (${n(t)})</button>`).join("")}</div>`;
+  const chips = `<div class="chips" style="margin-bottom:12px">${["all", "website", "android", "ios", "bot"].map(t => `<button class="chip demType" data-t="${t}" aria-pressed="${demType === t}">${DEM_CHIP[t]} (${n(t)})</button>`).join("")}</div>`;
   const list = demands.filter(d => demType === "all" || d.type === demType || d.type === "any");
   $("demandsBody").innerHTML = tabs + '<div class="dem-cta"><div><b>Cannot find what you want?</b><span>Post your request and let sellers come to you.</span></div><button class="btn gold" id="demandPost2">Post what you want to buy</button></div>' + chips +
     '<div class="dgrid">' + (list.map(d => demandCard(d, true)).join("") || '<div class="empty">No requests match. Try another type.</div>') + "</div>";

@@ -62,7 +62,7 @@ $("sellGo").onclick = async () => {
     if (up.error) { $("sellGo").disabled = false; m.className = "msg err"; m.textContent = "Could not upload the icon. Please try again."; console.error(up.error); return; }
     icon_url = sb.storage.from("icons").getPublicUrl(path).data.publicUrl;
   }
-  const payload = { title, type: type === "website" ? "website" : "app", platform: type, link, price, currency: $("sCur").value, category: category || null, description, ...extra };
+  const payload = { title, type: type === "website" ? "website" : type === "bot" ? "bot" : "app", platform: type, link, price, currency: $("sCur").value, category: category || null, description, ...extra };
   if (icon_url) payload.icon_url = icon_url;
   if (shotFiles.length) {
     const urls = [];

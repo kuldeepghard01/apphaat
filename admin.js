@@ -79,7 +79,7 @@ async function adminListings(){
     ].join("");
     return `<div class="mine">
       <div class="mrow"><strong>${esc(l.title)}</strong><span class="tag">${esc(STATUS[l.status] || l.status)}</span></div>
-      <div class="meta"><span class="price">${moneyL(l, l.price)}</span><span>${l.type === "website" ? "Website" : "App"}</span>
+      <div class="meta"><span class="price">${moneyL(l, l.price)}</span><span>${platformLabel(l)}</span>
         ${l.verified ? '<span class="ok">Verified &#10003;</span>' : "<span>Not verified</span>"}
         <span>${esc(em[l.owner_id] || "unknown owner")}</span></div>
       <div class="meta">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">Open link</a>` : ""}

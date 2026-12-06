@@ -41,6 +41,16 @@ const HANDOVER_LISTS = {
     "Anything else the listing promised."
   ]
 };
+HANDOVER_LISTS.bot = [
+  "The bot or automation itself: the project, workflow files (for example n8n, Make or Zapier exports) and the full source code.",
+  "The prompts and instructions it uses, written down and working.",
+  "Accounts for the bot platform (for example the Telegram bot token owner, WhatsApp Business number, Discord app), transferred to the buyer.",
+  "AI and API accounts: the buyer sets up their own keys. The seller removes their own keys and billing.",
+  "Hosting, server and database: transfer the account or give owner access, with a full backup.",
+  "Knowledge base, training files and data the bot needs, if the seller is allowed to pass them on.",
+  "Documentation: how it works, how to restart it and what it costs to run each month.",
+  "Anything else the listing promised, such as a website, domain or customers."
+];
 const handoverList = (platform) => HANDOVER_LISTS[platform] || HANDOVER_LISTS.website;
 
 const WHY_SAFE = {

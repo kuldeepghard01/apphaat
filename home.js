@@ -54,8 +54,8 @@ function render(){
   const minRev = num("fRev", 0), minTraffic = num("fTraffic", 0);
   const onlyNew = $("fNew").checked, onlyVer = $("fVer").checked;
   const cp = (l) => convert(l.price, l.currency || "USD");
-  const platOk = (l) => filterType === "all" || (filterType === "website" ? l.type === "website" : l.type === "app" && (l.platform === filterType || l.platform === "cross"));
-  const text = (l) => [l.title, l.category, l.description, l.country, platformLabel(l), l.platform === "ios" || l.platform === "cross" ? "iphone" : "", l.type === "website" ? "web site" : ""].join(" ").toLowerCase();
+  const platOk = (l) => filterType === "all" || (filterType === "website" ? l.type === "website" : filterType === "bot" ? l.type === "bot" : l.type === "app" && (l.platform === filterType || l.platform === "cross"));
+  const text = (l) => [l.title, l.category, l.description, l.country, platformLabel(l), l.platform === "ios" || l.platform === "cross" ? "iphone" : "", l.type === "website" ? "web site" : "", l.type === "bot" ? "bot chatbot ai automation agent assistant" : ""].join(" ").toLowerCase();
   const score = (l) => tokens.reduce((s, t) => s + ((l.title || "").toLowerCase().includes(t) ? 3 : 0) + ((l.category || "").toLowerCase().includes(t) ? 2 : 0), 0);
   const match = (l) => platOk(l) && (!cat || l.category === cat) && (!$("fCountry").value || (l.country || "").trim().toLowerCase() === $("fCountry").value.toLowerCase()) && (!onlyVer || l.verified) &&
     (!onlyNew || Date.now() - new Date(l.created_at).getTime() < 7 * 864e5) &&
@@ -83,7 +83,7 @@ function render(){
   $("empty").hidden = !none;
   $("empty").textContent = all.length ? "No exact match for these filters." : "No listings found yet. Be the first to list yours.";
   const mid = isFinite(max) ? (min + max) / 2 : min;
-  const sug = none && all.length ? similar({ category: cat, type: filterType === "all" ? "" : (filterType === "website" ? "website" : "app"), price: mid }, 4) : [];
+  const sug = none && all.length ? similar({ category: cat, type: filterType === "all" ? "" : (filterType === "website" ? "website" : filterType === "bot" ? "bot" : "app"), price: mid }, 4) : [];
   $("sugWrap").hidden = sug.length === 0;
   $("sug").innerHTML = sug.map(l => cardHtml(l, null, true)).join("");
   renderHome();

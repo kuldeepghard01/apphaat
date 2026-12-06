@@ -1,6 +1,6 @@
 /* AppHaat: landing sections for visitors, and the member dashboard for people who are logged in */
 const icn = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const CAT_ICON = { "Games": icn("game"), "Tools & Utilities": icn("wrench"), "Social": icn("chat"), "Shopping & E-commerce": icn("cart"), "Education": icn("cap"), "Finance": icn("coin"), "Entertainment": icn("film"), "Health & Fitness": icn("fit"), "Travel": icn("plane"), "Blog & Content": icn("doc"), "SaaS & Business": icn("brief"), "Other": icn("grid") };
+const CAT_ICON = { "Games": icn("game"), "Tools & Utilities": icn("wrench"), "Social": icn("chat"), "Shopping & E-commerce": icn("cart"), "Education": icn("cap"), "Finance": icn("coin"), "Entertainment": icn("film"), "Health & Fitness": icn("fit"), "Travel": icn("plane"), "Blog & Content": icn("doc"), "SaaS & Business": icn("brief"), "AI & Automation": icn("bot"), "Other": icn("grid") };
 
 function setStat(id, n){
   const el = $(id);

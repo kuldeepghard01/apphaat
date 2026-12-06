@@ -460,7 +460,18 @@ const I18N = { hi: { t: {
 "Maximum": "अधिकतम",
 "Your request will appear here as you type.": "जैसे-जैसे आप लिखेंगे, आपकी मांग यहाँ दिखेगी।",
 "Remove": "हटाएँ",
-"Messages": "संदेश"
+"Messages": "संदेश",
+"AI automation or bot": "AI ऑटोमेशन या बॉट",
+"AI & bots": "AI और बॉट",
+"AI & Automation": "AI और ऑटोमेशन",
+"AI automation or bot (priced like software)": "AI ऑटोमेशन या बॉट (सॉफ़्टवेयर की तरह कीमत)",
+"International marketplace for websites, apps and AI bots": "वेबसाइट, ऐप और AI बॉट का अंतरराष्ट्रीय बाज़ार",
+"Buy and sell websites, apps and AI bots with confidence": "भरोसे के साथ वेबसाइट, ऐप और AI बॉट खरीदें और बेचें",
+"Search websites, apps and AI bots": "वेबसाइट, ऐप और AI बॉट खोजें",
+"The international marketplace to buy and sell websites, apps and AI bots. Verified listings. Escrow-protected handover.": "वेबसाइट, ऐप और AI बॉट खरीदने-बेचने का अंतरराष्ट्रीय बाज़ार। वेरिफाइड लिस्टिंग। एस्क्रो से सुरक्षित हैंडओवर।",
+"Link (website URL, app store link or the page where people find your bot)": "लिंक (वेबसाइट का URL, ऐप स्टोर लिंक, या वो पेज जहाँ लोग आपका बॉट पाते हैं)",
+"Bot description or page": "बॉट का विवरण या पेज",
+"Meta tag (if it has a website)": "मेटा टैग (अगर वेबसाइट है)"
 },
  p: [
   [/^See all (\d+) listings$/, m => `सभी ${m[1]} लिस्टिंग देखें`],

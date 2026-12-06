@@ -6,6 +6,7 @@ const VAL_MODELS = {
   ecommerce: { label: "Ecommerce store",                 low: 1.1, high: 2.75, rev: [0.2, 0.5], basis: "sold at about 1.55x annual profit on average, and 2.75x for the top quarter" },
   saas:      { label: "SaaS or software",                low: 1.8, high: 4.1,  rev: [0.8, 2.5], basis: "sold at about 2.5x annual profit on average, and 4.1x for the top quarter" },
   app:       { label: "Mobile app",                      low: 1.8, high: 5.0,  rev: [0.5, 1.5], basis: "sold at about 2.6x annual profit on average, and 5.5x for the top quarter" },
+  bot:       { label: "AI automation or bot (priced like software)", low: 1.8, high: 4.1, rev: [0.8, 2.5], basis: "are priced like software here, because there is little public sale data for AI bots (software sold at about 2.5x annual profit on average)" },
   community: { label: "Community, media or marketplace", low: 1.2, high: 3.5,  rev: [0.4, 1.2], basis: "sold at about 1.6x annual profit on average, and 3.9x for the top quarter" }
 };
 const TREND_SCORE = { growing: 1, stable: 0.5, declining: 0 };
@@ -77,7 +78,7 @@ function openEstimator(fromSell){
     const rev = $("sRev").value, pr = $("sProfit").value;
     $("vRev").value = rev; $("vExp").value = rev !== "" && pr !== "" ? Math.max(0, Number(rev) - Number(pr)) : "";
     $("vAge").value = $("sAge").value; $("vTraffic").value = $("sTraffic").value; $("vAsk").value = $("sPrice").value;
-    const st = $("sType").value; $("vType").value = st === "website" ? "content" : st ? "app" : $("vType").value;
+    const st = $("sType").value; $("vType").value = st === "website" ? "content" : st === "bot" ? "bot" : st ? "app" : $("vType").value;
   }
   if (!$("valDlg").open) $("valDlg").showModal();
 }
@@ -101,7 +102,7 @@ document.addEventListener("click", e => {
 });
 
 /* "Sell now": copy the numbers from the estimate into the sell form (only into empty boxes, so a saved draft is never overwritten) */
-const SELL_FILL = { content: ["website", "Blog & Content"], ecommerce: ["website", "Shopping & E-commerce"], saas: ["website", "SaaS & Business"], app: ["", ""], community: ["website", "Social"] };
+const SELL_FILL = { content: ["website", "Blog & Content"], ecommerce: ["website", "Shopping & E-commerce"], saas: ["website", "SaaS & Business"], app: ["", ""], bot: ["bot", "AI & Automation"], community: ["website", "Social"] };
 function applySellFill(){
   if (!pendingFill) return;
   const f = pendingFill; pendingFill = null;
