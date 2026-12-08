@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="origin">
+<title>Opening the product | AppHaat Radar</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0d1640;color:#fff;text-align:center;padding:24px}
+.b{max-width:360px}.r{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);position:relative;overflow:hidden;background:radial-gradient(circle,rgba(245,166,35,.25),transparent 65%)}
+.r::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(245,166,35,.9),transparent 30%);animation:s 1.1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+a{color:#ffbf55}small{display:block;margin-top:14px;color:#aab3dd}</style></head>
+<body><div class="b"><div class="r"></div><h1 style="font-size:20px;margin:0 0 6px" id="t">Taking you to the product...</h1><p id="m" style="margin:0;color:#c9d0f3">One moment.</p><small>Link by AppHaat Radar</small></div>
+<script>
+(function(){
+  var U="https://lsbjpdblcdlrddnrzqax.supabase.co", K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzYmpwZGJsY2RscmRkbnJ6cWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzODM5MDEsImV4cCI6MjEwOTk1OTkwMX0.2XusRIKZCzFsXyTBZ6bQFOmYHbHGRoLq33xun3rCYiw";
+  var c=new URLSearchParams(location.search).get("c")||"";
+  var t=document.getElementById("t"), m=document.getElementById("m");
+  function bad(){ t.textContent="This link is not valid"; m.innerHTML='It may have been removed. <a href="./">Go to AppHaat</a>'; }
+  if(!/^[a-z0-9]{6,12}$/i.test(c)){ bad(); return; }
+  var ua=navigator.userAgent;
+  var dev=/ipad|tablet/i.test(ua)?"tablet":/mobi|android|iphone/i.test(ua)?"mobile":"desktop";
+  var ref=""; try{ ref=new URL(document.referrer).hostname.replace(/^www\./,""); }catch(e){}
+  fetch(U+"/rest/v1/rpc/radar_hit",{method:"POST",headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K},body:JSON.stringify({code_in:c,dev:dev,ref_in:ref})})
+    .then(function(r){return r.json();})
+    .then(function(d){ if(typeof d==="string"&&/^https?:\/\//i.test(d)){ m.innerHTML='If nothing happens, <a href="'+d.replace(/"/g,"&quot;")+'">tap here</a>.'; location.replace(d); } else bad(); })
+    .catch(bad);
+})();
+</script></body></html>
