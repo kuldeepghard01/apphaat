@@ -6,6 +6,22 @@ const BAR = (t, role) => `<div class="dm-bar"><i></i><i></i><i></i><span>${t}</s
 const FOOT = '<div class="dm-cursor"></div><div class="dm-demo">Demo with sample data</div>';
 
 const SCENES = [
+  { cls: "c5", label: "AppHaat Radar", title: "Launch everywhere. See where users come from.", text: "Paste your link. Radar checks it, writes a launch kit for each platform, and counts the visitors each one sends.", cta: "Scan my product", go: "radar",
+    html: `${BAR("AppHaat Radar")}<div class="dm-body">
+      <div class="dm-pane p1"><div class="dm-h">Paste your product link</div><div class="dm-f"><label>Your link</label><div class="dm-v f1"></div></div><button class="dm-btn scan" tabindex="-1">Scan my product</button></div>
+      <div class="dm-pane p2"><div class="dm-h">Scanning zapfox.app</div><div class="dm-prog"><i></i></div><div class="dm-st"></div></div>
+      <div class="dm-pane p3"><div class="dm-row" style="align-items:center;gap:12px"><div class="dm-ring"><b>78</b></div><div><div class="dm-h" style="margin:0">Good</div><span class="dm-sub">3 things to fix first</span></div></div>
+        <div class="dm-item"><span>No share image for WhatsApp and X</span></div><div class="dm-item"><span>No sitemap.xml for Google</span></div>
+        <div class="dm-plats"><span style="--c:#da552f">Product Hunt</span><span style="--c:#ff6600">Hacker News</span><span style="--c:#ff4500">Reddit</span><span style="--c:#1a73e8">Google</span></div>
+        <button class="dm-btn launch" tabindex="-1">Launch now</button><div class="dm-chip end">Your text is copied. Visitors are counted per platform.</div></div></div>${FOOT}`,
+    reset(d){ d.$(".dm-prog i").style.width = "0"; d.$(".dm-st").textContent = ""; },
+    async run(d){
+      d.show(d.$(".p1")); await d.wait(700); await d.type(d.$(".f1"), "zapfox.app", 70);
+      await d.tap(d.$(".scan")); d.hide(d.$(".p1")); d.show(d.$(".p2"));
+      d.$(".dm-st").textContent = "Opening your page..."; await d.wait(500); d.$(".dm-prog i").style.width = "100%";
+      await d.wait(900); d.$(".dm-st").textContent = "Checking Google basics..."; await d.wait(900); d.$(".dm-st").textContent = "Writing your launch kit..."; await d.wait(800);
+      d.hide(d.$(".p2")); d.show(d.$(".p3")); await d.wait(1500); await d.tap(d.$(".launch")); d.show(d.$(".end")); await d.wait(1400);
+    } },
   { cls: "c1", label: "Post a request", title: "Tell sellers what you want. They come to you.",
     text: "Post what you want to buy, with your budget. Sellers who have a match tap I have this and chat with you directly.", cta: "Post a request", go: "post",
     html: `${BAR("AppHaat · Buyer demand board", "Buyer")}<div class="dm-body">

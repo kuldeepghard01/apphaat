@@ -90,7 +90,7 @@
   if (fresh) track("session_start", { ...source(), device, browser, country: typeof REGION !== "undefined" ? REGION.country : "", lang: typeof REGION !== "undefined" ? REGION.lang : "", new_visitor: newVisitor, logged_in: typeof savedLogin === "function" && savedLogin() });
   setTimeout(onScroll, 1200);
 
-  const CLICKS = [["#heroSell", "cta_hero_sell"], ["#heroEst", "cta_hero_estimate"], ["#heroBrowse", "cta_hero_browse"], ["#sellBtn", "cta_sell_button"], ["#homeGo", "search_button"], ["#tabSignup", "auth_tab_signup"], ["#forgotBtn", "forgot_password"], ["#contactBtn", "contact_open"], ["#offerBtn", "offer_open"], ["#saveBtn", "save_click"], [".demRespond", "demand_respond_open"], ["#vGo", "estimate_run"], ["#rgSave", "region_change"], ["#payOnline", "pay_online_click"], ["#verCheck", "verify_check"], [".demo-pause", "demo_pause"], ["#seeAll", "see_all_listings"], ["#promoBtn", "book_spot_click"]];
+  const CLICKS = [["#heroSell", "cta_hero_sell"], ["#heroEst", "cta_hero_estimate"], ["#heroBrowse", "cta_hero_browse"], ["#sellBtn", "cta_sell_button"], ["#homeGo", "search_button"], ["#tabSignup", "auth_tab_signup"], ["#forgotBtn", "forgot_password"], ["#contactBtn", "contact_open"], ["#offerBtn", "offer_open"], ["#saveBtn", "save_click"], [".demRespond", "demand_respond_open"], ["#vGo", "estimate_run"], ["#rgSave", "region_change"], ["#payOnline", "pay_online_click"], ["#verCheck", "verify_check"], [".demo-pause", "demo_pause"], ["#seeAll", "see_all_listings"], ["#promoBtn", "book_spot_click"], ["#radarGo", "radar_home_scan"], ["#rdnYes", "radar_popup_yes"]];
   document.addEventListener("click", e => {
     const t = e.target;
     const card = t.closest(".card");

@@ -81,7 +81,7 @@ async function loadNews(){
 }
 
 const GO = {
-  sell: () => openSell(), deals: () => openMyDeals(), stories: () => openStories("all"), mine: () => openMine(), offers: () => openOffers(), inbox: () => openInbox(), wish: () => openWishlist(),
+  sell: () => openSell(), deals: () => openMyDeals(), radar: () => openRadar(), stories: () => openStories("all"), mine: () => openMine(), offers: () => openOffers(), inbox: () => openInbox(), wish: () => openWishlist(),
   dash: () => openDashboard(), post: () => openDemandForm(), estimate: () => openEstimator(false), browse: () => openBrowse(),
   demand: () => { demTab = "all"; openDemands(); }, notifs: () => openNotifs()
 };
