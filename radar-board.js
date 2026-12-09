@@ -3,15 +3,26 @@ const RD_SRC_NAME = { producthunt: "Product Hunt", hackernews: "Hacker News", re
 const RD_SRC_COLOR = { producthunt: "#da552f", hackernews: "#ff6600", reddit: "#ff4500", betalist: "#4b6ee6", indiehackers: "#0e2439", search: "#1a73e8", x: "#111", linkedin: "#0a66c2", facebook: "#1877f2", whatsapp: "#25d366", telegram: "#26a5e4", youtube: "#f00", direct: "#7a809e" };
 const RD_AREAS = ["Google", "Content", "Mobile", "Sharing", "Trust", "Speed", "Growth", "Store"];
 
+const RD_AREA_LABEL = { Google: "Found on Google", Sharing: "Looks good when shared", Trust: "Looks trustworthy", Speed: "Loads fast", Mobile: "Works on phones", Content: "Enough to read", Growth: "Ready to grow", Store: "Your store page" };
+const RD_LEVEL_LABEL = { bad: "Must fix", warn: "Should fix", info: "Nice to have" };
+
 function rdCheckHtml(a){
-  const top = a.top.length ? `<div class="rd-fix"><b>Fix these first</b>${a.top.map((i, n) => `<div><span>${n + 1}</span><p>${esc(i.t)}</p></div>`).join("")}</div>` : '<div class="rd-fix good"><b>Nothing urgent. Nice work.</b></div>';
-  const groups = RD_AREAS.map((ar) => ({ ar, list: a.items.filter((i) => i.area === ar) })).filter((g) => g.list.length);
-  return `<div class="rd-score-card">${rdRing(a.score)}<div><b>${esc(radarGrade(a.score))}</b><span>${a.store ? "A limited checkup. We can only see your public store page." : "From " + (rdProj.scan && rdProj.scan.words ? rdProj.scan.words + " words, " : "") + "a look at your page, Google basics, trust and speed."}</span></div></div>
-    ${top}
-    ${groups.map((g) => `<h3 class="rd-area">${esc(g.ar)}</h3>${g.list.map((i) => `<div class="rda rda-${i.level}"><span class="rda-dot" aria-hidden="true"></span><div><b>${esc(i.t)}</b><p>${esc(i.why)}</p><p><b>Do:</b> ${esc(i.fix)}</p>${i.dont ? `<p><b>Do not:</b> ${esc(i.dont)}</p>` : ""}</div></div>`).join("")}`).join("")}
-    ${a.good.length ? `<h3 class="rd-area">What is already good</h3><ul class="rd-good">${a.good.map((g) => `<li>${esc(g.t)}</li>`).join("")}</ul>` : ""}
-    <h3 class="rd-area">Things never to do when you launch</h3>${rdList(RADAR_DONTS)}
-    <div class="row"><button class="btn" id="rdRescan">Scan again</button></div><div class="hint">Fixed something? Scan again to see your new score. Your launch kit words are kept.</div>`;
+  const areas = RD_AREAS.map((ar) => {
+    const items = a.items.filter((i) => i.area === ar), good = a.good.filter((g) => g.area === ar).length;
+    if (!items.length && !good) return null;
+    return { ar, n: Math.max(0, 100 - items.reduce((s, i) => s + (i.level === "bad" ? 40 : i.level === "warn" ? 20 : 6), 0)) };
+  }).filter(Boolean);
+  const must = a.items.filter((i) => i.level === "bad"), should = a.items.filter((i) => i.level === "warn"), nice = a.items.filter((i) => i.level === "info");
+  const card = (i, open) => `<details class="rda-card rda-${i.level}" ${open ? "open" : ""}><summary><em>${RD_LEVEL_LABEL[i.level]}</em><b>${esc(i.t)}</b></summary><p>${esc(i.why)}</p><p><b>How to fix:</b> ${esc(i.fix)}</p>${i.dont ? `<p><b>Avoid:</b> ${esc(i.dont)}</p>` : ""}</details>`;
+  const head = must.length ? `${must.length} thing${must.length === 1 ? "" : "s"} hurt${must.length === 1 ? "s" : ""} your product most. Fix ${must.length === 1 ? "it" : "them"} first.` : should.length ? "No big problems. A few things can be better." : "Nothing urgent. Nice work.";
+  return `<div class="rd-score-card">${rdRing(a.score)}<div><b>${esc(radarGrade(a.score))}</b><span>${esc(head)}${a.store ? " This is a limited checkup, because we can only see your public store page." : ""}</span></div></div>
+    <div class="rd-areas">${areas.map((x) => `<div class="rd-arow"><span>${esc(RD_AREA_LABEL[x.ar] || x.ar)}</span><div class="rd-bar ${x.n >= 80 ? "ok" : x.n < 50 ? "low" : ""}"><i style="width:${x.n}%"></i></div><b>${x.n}</b></div>`).join("")}</div>
+    ${must.length ? `<h3 class="rd-area">Fix these first</h3>${must.map((i, n) => card(i, n < 2)).join("")}` : ""}
+    ${should.length ? `<h3 class="rd-area">Then fix these</h3>${should.map((i, n) => card(i, !must.length && n < 2)).join("")}` : ""}
+    ${nice.length ? `<details class="inq"><summary>Nice to have (${nice.length})</summary>${nice.map((i) => card(i, false)).join("")}</details>` : ""}
+    ${a.good.length ? `<details class="inq"><summary>What is already good (${a.good.length})</summary><ul class="rd-good">${a.good.map((g) => `<li>${esc(g.t)}</li>`).join("")}</ul></details>` : ""}
+    <details class="inq"><summary>Things never to do when you launch</summary>${rdList(RADAR_DONTS)}</details>
+    <div class="row"><button class="btn" id="rdRescan">Scan again</button></div><div class="hint">Fixed something? Scan again to see your new score. Your texts are kept.</div>`;
 }
 
 async function rdStatsLoad(){
@@ -34,7 +45,7 @@ async function rdStatsLoad(){
   const results = picks.map((id) => { const pl = radarPlatform(id), it = rdItems[id] || {}, post = safeUrl((it.content || {})._post || "");
     return `<div class="rd-more-row"><span class="rdp-mark sm" style="background:${pl.color}">${esc(pl.mark)}</span><div><b>${esc(pl.name)}</b><small>${it.status === "launched" ? "Launched" : "Not launched yet"}${post ? "" : ". Paste your post link in the launch kit to see it here."}</small>${id === "hn" && post ? '<small id="rdhn">Reading Hacker News...</small>' : ""}</div>${post ? `<a class="btn small ghost" href="${esc(post)}" target="_blank" rel="noopener noreferrer">Open my post</a>` : ""}</div>`; }).join("");
   box.innerHTML = `<div class="stats" style="margin:0 0 12px">${tile("Taps on your Radar links (30 days)", total)}${tile("Best platform", bestName || "None yet")}${tile("Launched on", launched + " of " + picks.length)}${seen ? tile("Visitors counted on your site", s.visitors || 0) : ""}</div>
-    ${best ? `<div class="rd-best">Most people came from <b>${esc(bestName)}</b> (${best.clicks} tap${best.clicks === 1 ? "" : "s"}).</div>` : '<div class="hint">No taps yet. Copy a Radar link below, put it in your post or comment, and the numbers appear here.</div>'}
+    ${best ? `<div class="rd-best">Most people came from <b>${esc(bestName)}</b> (${best.clicks} tap${best.clicks === 1 ? "" : "s"}).</div>` : '<div class="hint">No taps yet. Your Radar link is already inside your launch texts. Launch, and the numbers appear here.</div>'}
     <h3 class="rd-area">Which platform sends people</h3>
     <div class="hint">Every platform has its own Radar link. Each tap on it is counted here. You do not need to install anything.</div>
     ${ids.map((id) => { const pl = radarPlatform(id) || { name: id, color: "#7a809e" }, l = links.find((x) => x.platform === id) || { clicks: 0 };

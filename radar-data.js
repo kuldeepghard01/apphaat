@@ -16,8 +16,12 @@ function clipWords(s, n){
   s = String(s || "").replace(/\s+/g, " ").trim();
   if (s.length <= n) return s;
   const cut = s.slice(0, n), i = cut.lastIndexOf(" ");
-  return (i > n * 0.55 ? cut.slice(0, i) : cut).replace(/[\s,;:\-–—&]+$/, "");
+  let out = (i > n * 0.55 ? cut.slice(0, i) : cut).replace(/[\s,;:\-–—&]+$/, "");
+  const tail = /\s(and|or|with|for|to|of|in|on|at|the|a|an|but|from|by|as|that|your|our)$/i;
+  while (tail.test(out)) out = out.replace(tail, "").replace(/[\s,;:\-–—&]+$/, "");
+  return out;
 }
+const tl = (s) => String(s || "").replace(/[.!?\s]+$/, "");
 /* cut at the end of a sentence if one fits */
 function clipSentence(s, n){
   s = String(s || "").replace(/\s+/g, " ").trim();
@@ -29,14 +33,14 @@ const neutral = (s) => String(s || "").replace(/!+/g, "").replace(/\b(the )?(bes
 
 function radarName(f, host){
   let t = String(f.title || "").replace(/\s*[-–|]\s*Apps on Google Play$/i, "").replace(/\s+on the App Store$/i, "").trim();
-  const parts = t.split(/\s[|\-–—:·•]\s/).map((x) => x.trim()).filter(Boolean);
+  const parts = t.split(/\s[|\-–—·•]\s|:\s/).map((x) => x.trim()).filter(Boolean);
   const site = f.og && f.og.site ? f.og.site.trim() : "";
   let name = site && site.length <= 40 ? site : (parts.filter((p) => p.length <= 40 && !/^(home|welcome|index)$/i.test(p)).sort((a, b) => a.length - b.length)[0] || parts[0] || "");
   if (!name) name = String(host || "").replace(/^www\./, "").split(".")[0];
   return clipWords(name, 40).replace(/^./, (c) => c.toUpperCase());
 }
 function radarTagline(f, name){
-  const cands = [f.og && f.og.description, f.description, (f.h1 || [])[0], String(f.title || "").split(/\s[|\-–—:·•]\s/).slice(1).join(" - ")].map((x) => String(x || "").trim()).filter((x) => x && x.toLowerCase() !== String(name).toLowerCase());
+  const cands = [f.og && f.og.description, f.description, (f.h1 || [])[0], String(f.title || "").split(/\s[|\-–—·•]\s|:\s/).slice(1).join(" - ")].map((x) => String(x || "").trim()).filter((x) => x && x.toLowerCase() !== String(name).toLowerCase());
   const first = cands.map((c) => c.split(/(?<=[.!?])\s/)[0]).find((c) => c.length >= 12) || cands[0] || "";
   return neutral(clipWords(first, 90));
 }
@@ -78,7 +82,7 @@ const RADAR_PLATFORMS = [
   { id: "ph", name: "Product Hunt", mark: "P", color: "#da552f", best: "Launch day buzz and your first users", when: "Pick a day, launch just after midnight Pacific time",
     fields: [{ k: "name", label: "Product name", max: 40 }, { k: "tagline", label: "Tagline", max: 60 }, { k: "topics", label: "Topics (up to 3)", max: 120 }, { k: "desc", label: "Description", max: 260, long: 1 }, { k: "comment", label: "First comment (from the maker)", max: 1500, long: 1 }],
     kit: (d, link, f, short) => ({ name: clipWords(d.name, 40), tagline: neutral(clipWords(d.tagline, 60)), topics: (RADAR_TOPICS[d.cat] || RADAR_TOPICS.Other).join(", "), desc: clipSentence(d.about, 260),
-      comment: `Hi everyone, I'm the maker of ${d.name}.\n\n${ph(d.why, "why you built it, in one line")}\n\n${d.tagline}. It is made for ${ph(d.who, "who it is for")}.\n\nTry it here: ${short || link}\n\nI would love your honest feedback, especially on [one thing you want feedback on]. Thank you for taking a look!` }),
+      comment: `Hi everyone, I'm the maker of ${d.name}.\n\n${ph(d.why, "why you built it, in one line")}\n\n${tl(d.tagline)}. It is made for ${ph(d.who, "who it is for")}.\n\nTry it here: ${short || link}\n\nI would love your honest feedback, especially on [one thing you want feedback on]. Thank you for taking a look!` }),
     submit: () => "https://www.producthunt.com/posts/new",
     dos: ["Use your own name and account, not the product's.", "Prepare a 240x240 thumbnail and at least 2 gallery images (1270x760).", "Answer every comment on launch day."],
     donts: ["Do not put emojis or slogans in the product name.", "Do not ask people to upvote. Ask for feedback.", "Do not use hype words like 'best' or 'revolutionary'."] },
